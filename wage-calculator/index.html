@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Hours Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #f1f5f9;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: min(420px, 92vw);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header .icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .header p {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      margin-top: 0.35rem;
+    }
+
+    .wage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #1d4ed8;
+      color: #bfdbfe;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-top: 0.75rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+
+    .input-group .currency {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      color: #64748b;
+      pointer-events: none;
+      font-weight: 600;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      padding: 0.75rem 1rem 0.75rem 2.4rem;
+      font-size: 1.1rem;
+      color: #f1f5f9;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      border-color: #3b82f6;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.4;
+    }
+
+    .item-name-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .item-name-group input {
+      padding-left: 1rem;
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.02em;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+
+    .result {
+      margin-top: 1.75rem;
+      background: #0f172a;
+      border: 1px solid #1e3a5f;
+      border-radius: 14px;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      display: none;
+    }
+
+    .result.show { display: block; }
+
+    .result .item-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.3rem;
+    }
+
+    .result .item-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-bottom: 1rem;
+    }
+
+    .result .price-tag {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 0.25rem;
+    }
+
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: #334155;
+      margin: 1rem auto;
+      border-radius: 2px;
+    }
+
+    .result .work-summary {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+
+    .result .hours-big {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #34d399;
+      line-height: 1;
+    }
+
+    .result .hours-unit {
+      font-size: 0.85rem;
+      color: #6ee7b7;
+      font-weight: 500;
+      margin-top: 0.2rem;
+    }
+
+    .breakdown {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .breakdown-item {
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+    }
+
+    .breakdown-item .val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #f472b6;
+    }
+
+    .breakdown-item .key {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+    }
+
+    .error {
+      margin-top: 0.75rem;
+      font-size: 0.82rem;
+      color: #f87171;
+      text-align: center;
+      display: none;
+    }
+    .error.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="icon">💸</div>
+      <h1>Work Hours Calculator</h1>
+      <p>How long do you need to work to buy it?</p>
+      <span class="wage-badge">⏱ 38 ₪ / hour</span>
+    </div>
+
+    <div class="item-name-group">
+      <label for="itemName">Item name (optional)</label>
+      <input type="text" id="itemName" placeholder="e.g. New headphones" />
+    </div>
+
+    <div class="input-group">
+      <span class="currency">₪</span>
+      <label for="price" style="position:absolute;top:-1.4rem;left:0">Item price (₪)</label>
+      <input type="number" id="price" placeholder="0.00" min="0" step="0.01" />
+    </div>
+
+    <div class="error" id="error">Please enter a valid price greater than 0.</div>
+
+    <button onclick="calculate()">Calculate</button>
+
+    <div class="result" id="result">
+      <div class="item-label">To buy</div>
+      <div class="item-name" id="resItem"></div>
+      <div class="price-tag" id="resPrice"></div>
+      <div class="divider"></div>
+      <div class="work-summary">you need to work</div>
+      <div class="hours-big" id="resHours"></div>
+      <div class="hours-unit">hours of work</div>
+      <div class="breakdown">
+        <div class="breakdown-item">
+          <div class="val" id="resMinutes"></div>
+          <div class="key">total minutes</div>
+        </div>
+        <div class="breakdown-item">
+          <div class="val" id="resDays"></div>
+          <div class="key">8-hour work days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WAGE = 38; // shekels per hour
+
+    function calculate() {
+      const priceInput = document.getElementById('price');
+      const itemInput  = document.getElementById('itemName');
+      const result     = document.getElementById('result');
+      const error      = document.getElementById('error');
+
+      const price = parseFloat(priceInput.value);
+
+      // Validation
+      if (isNaN(price) || price <= 0) {
+        error.classList.add('show');
+        result.classList.remove('show');
+        return;
+      }
+      error.classList.remove('show');
+
+      const hoursExact  = price / WAGE;
+      const totalMin    = Math.ceil(hoursExact * 60);
+      const hoursRound  = (hoursExact).toFixed(2);
+      const days        = (hoursExact / 8).toFixed(1);
+      const itemName    = itemInput.value.trim() || 'this item';
+
+      document.getElementById('resItem').textContent   = itemName;
+      document.getElementById('resPrice').textContent  = `₪${price.toLocaleString('en-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('resHours').textContent  = hoursRound;
+      document.getElementById('resMinutes').textContent = totalMin.toLocaleString();
+      document.getElementById('resDays').textContent   = days;
+
+      result.classList.add('show');
+    }
+
+    // Allow pressing Enter to calculate
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') calculate();
+    });
+  </script>
+</body>
+</html>
