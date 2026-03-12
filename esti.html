@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>For Esti 💕</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0a14, #2d0a20, #1a0a14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Lato', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Floating hearts background */
+    .hearts-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart-bg {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) scale(0.5) rotate(-10deg); opacity: 0; }
+      10%  { opacity: 0.3; }
+      90%  { opacity: 0.15; }
+      100% { transform: translateY(-10vh) scale(1) rotate(10deg); opacity: 0; }
+    }
+
+    /* Main card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 182, 193, 0.2);
+      border-radius: 24px;
+      padding: 50px 60px;
+      max-width: 540px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(220, 50, 100, 0.15);
+    }
+
+    .emoji-top {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #ffb6c1;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: rgba(255,182,193,0.6);
+      margin-bottom: 36px;
+      font-style: italic;
+    }
+
+    label {
+      display: block;
+      font-size: 1rem;
+      color: #ffb6c1;
+      margin-bottom: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255,182,193,0.3);
+      background: rgba(255,255,255,0.07);
+      color: #fff;
+      font-size: 1rem;
+      font-family: 'Lato', sans-serif;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input::placeholder { color: rgba(255,182,193,0.4); }
+    input:focus { border-color: rgba(255,182,193,0.7); }
+
+    button {
+      padding: 14px 22px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #e75480, #c0226a);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-family: 'Lato', sans-serif;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 20px rgba(220, 50, 100, 0.4);
+    }
+
+    button:active { transform: scale(0.97); }
+
+    /* Answer box */
+    #answer {
+      display: none;
+      animation: fadeInAnswer 0.6s ease forwards;
+    }
+
+    @keyframes fadeInAnswer {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,182,193,0.4), transparent);
+      margin: 0 auto 20px;
+    }
+
+    .answer-label {
+      font-size: 0.85rem;
+      color: rgba(255,182,193,0.5);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .answer-word {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-style: italic;
+      color: #ffb6c1;
+      animation: glowPulse 2s ease-in-out infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 10px rgba(255,100,150,0.3); }
+      50% { text-shadow: 0 0 30px rgba(255,100,150,0.8), 0 0 60px rgba(255,100,150,0.3); }
+    }
+
+    .answer-sub {
+      font-size: 0.9rem;
+      color: rgba(255,182,193,0.55);
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+
+    .try-again {
+      font-size: 0.8rem;
+      color: rgba(255,182,193,0.35);
+      cursor: pointer;
+      text-decoration: underline;
+      display: inline-block;
+      margin-top: 4px;
+      transition: color 0.2s;
+    }
+
+    .try-again:hover { color: rgba(255,182,193,0.65); }
+
+    /* Burst hearts on submit */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.4rem;
+      z-index: 999;
+      animation: burst 1.2s ease forwards;
+    }
+
+    @keyframes burst {
+      0%   { opacity: 1; transform: translate(0,0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="card">
+    <div class="emoji-top">💕</div>
+    <h1>How much does he love you?</h1>
+    <p class="subtitle">Go ahead, type any number you can think of...</p>
+
+    <div id="question-section">
+      <label>Enter a number:</label>
+      <div class="input-row">
+        <input type="text" id="numberInput" placeholder="e.g. 1000000" />
+        <button onclick="reveal()">Check ✨</button>
+      </div>
+    </div>
+
+    <div id="answer">
+      <div class="divider"></div>
+      <div class="answer-label">The real answer is</div>
+      <div class="answer-word">More.</div>
+      <div class="answer-sub">Always more, Esti. 💗</div>
+      <span class="try-again" onclick="reset()">Try a bigger number →</span>
+    </div>
+  </div>
+
+<script>
+  // Generate floating background hearts
+  const bg = document.getElementById('heartsBg');
+  const emojis = ['💕','💗','💓','💞','🌸','✨','💖'];
+  for (let i = 0; i < 25; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-bg';
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    h.style.animationDuration = (8 + Math.random() * 12) + 's';
+    h.style.animationDelay = (Math.random() * 12) + 's';
+    bg.appendChild(h);
+  }
+
+  function reveal() {
+    const val = document.getElementById('numberInput').value.trim();
+    if (!val) {
+      document.getElementById('numberInput').focus();
+      return;
+    }
+
+    // Burst hearts from center
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'burst-heart';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = '50vw';
+      h.style.top = '50vh';
+      const angle = Math.random() * 2 * Math.PI;
+      const dist = 80 + Math.random() * 160;
+      h.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      h.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1300);
+    }
+
+    document.getElementById('question-section').style.display = 'none';
+    const ans = document.getElementById('answer');
+    ans.style.display = 'block';
+  }
+
+  function reset() {
+    document.getElementById('numberInput').value = '';
+    document.getElementById('answer').style.display = 'none';
+    document.getElementById('question-section').style.display = 'block';
+    document.getElementById('numberInput').focus();
+  }
+
+  document.getElementById('numberInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') reveal();
+  });
+</script>
+
+</body>
+</html>

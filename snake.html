@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Game</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      color: #eee;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #4ecca3;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    #scoreboard {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 16px;
+      font-size: 1rem;
+    }
+
+    #scoreboard span {
+      color: #aaa;
+    }
+
+    #scoreboard b {
+      color: #4ecca3;
+      font-size: 1.2rem;
+    }
+
+    canvas {
+      border: 2px solid #4ecca3;
+      border-radius: 4px;
+      box-shadow: 0 0 30px rgba(78, 204, 163, 0.3);
+    }
+
+    #message {
+      margin-top: 16px;
+      font-size: 1rem;
+      color: #aaa;
+      height: 24px;
+    }
+
+    #message b {
+      color: #4ecca3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Snake</h1>
+
+  <div id="scoreboard">
+    <div>Score: <b id="score">0</b></div>
+    <div>Best: <b id="best">0</b></div>
+  </div>
+
+  <canvas id="canvas" width="400" height="400"></canvas>
+
+  <div id="message">Press <b>Arrow Keys</b> to start</div>
+
+<script>
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const scoreEl = document.getElementById('score');
+  const bestEl = document.getElementById('best');
+  const messageEl = document.getElementById('message');
+
+  const GRID = 20;
+  const COLS = canvas.width / GRID;
+  const ROWS = canvas.height / GRID;
+
+  let snake, dir, nextDir, food, score, best, gameLoop, running, dead;
+
+  function init() {
+    snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+    dir = { x: 1, y: 0 };
+    nextDir = { x: 1, y: 0 };
+    score = 0;
+    dead = false;
+    running = true;
+    scoreEl.textContent = 0;
+    messageEl.innerHTML = 'Use <b>Arrow Keys</b> to move';
+    spawnFood();
+    clearInterval(gameLoop);
+    gameLoop = setInterval(tick, 120);
+  }
+
+  function spawnFood() {
+    let pos;
+    do {
+      pos = {
+        x: Math.floor(Math.random() * COLS),
+        y: Math.floor(Math.random() * ROWS)
+      };
+    } while (snake.some(s => s.x === pos.x && s.y === pos.y));
+    food = pos;
+  }
+
+  function tick() {
+    dir = nextDir;
+    const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+    // Wall collision
+    if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+      return endGame();
+    }
+
+    // Self collision
+    if (snake.some(s => s.x === head.x && s.y === head.y)) {
+      return endGame();
+    }
+
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      score++;
+      scoreEl.textContent = score;
+      if (score > (best || 0)) {
+        best = score;
+        bestEl.textContent = best;
+      }
+      spawnFood();
+    } else {
+      snake.pop();
+    }
+
+    draw();
+  }
+
+  function draw() {
+    // Background
+    ctx.fillStyle = '#16213e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Grid dots
+    ctx.fillStyle = '#1e2d4a';
+    for (let x = 0; x < COLS; x++) {
+      for (let y = 0; y < ROWS; y++) {
+        ctx.fillRect(x * GRID + GRID / 2 - 1, y * GRID + GRID / 2 - 1, 2, 2);
+      }
+    }
+
+    // Food
+    const fx = food.x * GRID + GRID / 2;
+    const fy = food.y * GRID + GRID / 2;
+    ctx.beginPath();
+    ctx.arc(fx, fy, GRID / 2 - 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff6b6b';
+    ctx.fill();
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ff6b6b';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Snake
+    snake.forEach((seg, i) => {
+      const x = seg.x * GRID + 1;
+      const y = seg.y * GRID + 1;
+      const size = GRID - 2;
+
+      if (i === 0) {
+        ctx.fillStyle = '#4ecca3';
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#4ecca3';
+      } else {
+        const fade = 1 - (i / snake.length) * 0.6;
+        ctx.fillStyle = `rgba(78, 204, 163, ${fade})`;
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.beginPath();
+      ctx.roundRect(x, y, size, size, i === 0 ? 6 : 3);
+      ctx.fill();
+    });
+
+    ctx.shadowBlur = 0;
+  }
+
+  function endGame() {
+    clearInterval(gameLoop);
+    running = false;
+    dead = true;
+
+    // Flash effect
+    let flashes = 0;
+    const flash = setInterval(() => {
+      ctx.fillStyle = `rgba(255, 107, 107, ${flashes % 2 === 0 ? 0.15 : 0})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      flashes++;
+      if (flashes >= 6) clearInterval(flash);
+    }, 80);
+
+    messageEl.innerHTML = `Game over! Score: <b>${score}</b> — Press <b>Space</b> to restart`;
+  }
+
+  document.addEventListener('keydown', e => {
+    const moves = {
+      ArrowUp:    { x: 0,  y: -1 },
+      ArrowDown:  { x: 0,  y:  1 },
+      ArrowLeft:  { x: -1, y:  0 },
+      ArrowRight: { x: 1,  y:  0 },
+    };
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      init();
+      return;
+    }
+
+    if (moves[e.key]) {
+      e.preventDefault();
+      const m = moves[e.key];
+      // Prevent reversing
+      if (m.x !== -dir.x || m.y !== -dir.y) {
+        nextDir = m;
+        if (!running && !dead) init();
+      }
+    }
+  });
+
+  // Draw initial screen
+  ctx.fillStyle = '#16213e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#4ecca3';
+  ctx.font = 'bold 20px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText('Press any arrow key to start', canvas.width / 2, canvas.height / 2);
+</script>
+
+</body>
+</html>
